@@ -1,0 +1,8 @@
+# User Profile (OPT-IN template)
+
+This file is NOT loaded by default. To use it, rename to `user-profile.md`
+and set `NOVA_INCLUDE_USER_PROFILE=1` in `.env`.
+
+Warning: when enabled, its contents are sent to every external provider
+you select in the fan-out. Only write what you are comfortable sharing
+with those providers. Never put secrets here.
