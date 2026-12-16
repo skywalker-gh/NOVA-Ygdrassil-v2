@@ -1,0 +1,19 @@
+{
+  "name": "nova-yggdrasil-v2",
+  "version": "2.0.0",
+  "description": "NOVA Yggdrasil v2 \u2014 human-governed multi-agent orchestration (repaired edition)",
+  "main": "muse-spark-bridge.js",
+  "scripts": {
+    "dev": "node muse-spark-bridge.js",
+    "start": "node muse-spark-bridge.js",
+    "bridge": "node muse-spark-bridge.js",
+    "tommy": "node muse-spark-bridge.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.9"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
