@@ -1,3 +1,5 @@
+![NOVA // Ygdrassil](https://raw.githubusercontent.com/skywalker-gh/NOVA-META-Edition/main/grafik/NOVA_Ygdrassil_Banner.jpg)
+
 # NOVA-Yggdrasil-v2
 
 **Repaired edition (16 December 2026).** This repository is the cleaned,
