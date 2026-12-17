@@ -7,6 +7,7 @@ const path = require('path');
 // included when explicitly opted in via NOVA_INCLUDE_USER_PROFILE=1, because
 // memory context is sent to every selected external provider.
 const DOCS = [
+  { id: 'shared-context', rel: 'SHARED_CONTEXT.md' },
   { id: 'project-context', rel: 'PROJECT_CONTEXT.md' },
   { id: 'models-consensus', rel: 'ecosystem-memory/models-consensus.md' },
   { id: 'agent-bus-state', rel: 'ecosystem-memory/agent-bus-state.md' },
