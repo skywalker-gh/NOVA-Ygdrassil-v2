@@ -11,46 +11,26 @@ const crypto = require('crypto');
 
 const META_API_KEY = process.env.META_API_KEY;
 const GITHUB_PAT = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
-const GITHUB_REPO = process.env.GITHUB_REPO || process.env.GITHUB_REPOSITORY || 'skywalker-gh/NOVA-Yggdrasil-v2';
-const PORT = process.env.PORT || process.env.NOVA_PORT || 8000;
-const HOST = process.env.NOVA_HOST || '127.0.0.1';
+const GITHUB_REPO = process.env.GITHUB_REPO || process.env.GITHUB_REPOSITORY || 'skywalker-gh/NOVA-META-Edition';
+const PORT = process.env.NOVA_PORT || 8000;
 const BRIDGE_TOKEN = process.env.NOVA_BRIDGE_TOKEN || '';
-
-// Cloud deploys (e.g. Railway) serve under a public hostname, not loopback.
-// Allow that exact host: Railway injects RAILWAY_PUBLIC_DOMAIN automatically;
-// NOVA_ALLOWED_HOSTS (comma-separated) covers custom domains. Loopback stays
-// allowed for local use. /api/* still requires the Bearer token.
-const ALLOWED_HOSTS = new Set(
-  [process.env.RAILWAY_PUBLIC_DOMAIN, ...(process.env.NOVA_ALLOWED_HOSTS || '').split(',')]
-    .map((h) => String(h || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, ''))
-    .filter(Boolean)
-);
-function isAllowedHost(hostHeader) {
-  const host = String(hostHeader || '').toLowerCase();
-  if (/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) return true;
-  return ALLOWED_HOSTS.has(host.replace(/:\d+$/, ''));
-}
-function isAllowedOrigin(origin) {
-  if (!origin) return false;
-  try { return isAllowedHost(new URL(origin).host); } catch { return false; }
-}
 
 function printBanner() {
   console.log('[MUSE SPARK BRIDGE V2] 🟢 Starting REAL Server...');
   console.log(`Repo: ${GITHUB_REPO}`);
   console.log(`Meta Key: ${META_API_KEY ? 'SET' : 'MISSING!'}`);
   console.log(`GitHub PAT: ${GITHUB_PAT ? 'SET' : 'MISSING!'}`);
-  console.log(`Bridge Token: ${BRIDGE_TOKEN ? 'SET (/api/* requires Bearer)' : 'MISSING (start refused: set NOVA_BRIDGE_TOKEN)'}`);
+  console.log(`Bridge Token: ${BRIDGE_TOKEN ? 'SET (/api/* requires Bearer)' : 'MISSING (/api/* open to local processes! Set NOVA_BRIDGE_TOKEN)'}`);
   console.log(`Port: ${PORT}`);
 }
 
 async function fetchGitHubContent(filePath) {
   const [owner, repo] = GITHUB_REPO.split('/');
-  const safePath = String(filePath || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
-  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${safePath}`;
-  const headers = { 'Accept': 'application/vnd.github.v3+json' };
-  if (GITHUB_PAT) headers.Authorization = `token ${GITHUB_PAT}`;
-  const res = await fetch(url, { headers });
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+  console.log(`[GitHub Proxy] Fetching ${filePath} -> ${url}`);
+  const res = await fetch(url, {
+    headers: { 'Authorization': `token ${GITHUB_PAT}`, 'Accept': 'application/vnd.github.v3+json' }
+  });
   const text = await res.text();
   if (!res.ok) throw new Error(`GitHub API ${res.status}: ${text.slice(0,500)}`);
   const data = JSON.parse(text);
@@ -120,10 +100,6 @@ function isInsideRoot(resolved) {
 function resolveLocalPath(filePath) {
   if (typeof filePath !== 'string' || !filePath.trim()) throw new Error('Missing ?path=');
   if (isSensitiveName(filePath)) throw new Error('Forbidden: sensitive file');
-  // Reject Windows drive/UNC/backslash-traversal forms on every platform.
-  if (/^[a-zA-Z]:[\\/]/.test(filePath) || filePath.startsWith('\\\\') || filePath.split(/[\\/]/).includes('..')) {
-    throw new Error('Forbidden: outside project root');
-  }
   const full = path.resolve(PROJECT_ROOT, filePath);
   if (!isInsideRoot(full)) throw new Error('Forbidden: outside project root');
   if (!fs.existsSync(full)) throw new Error(`File not found: ${filePath}`);
@@ -140,10 +116,9 @@ function readLocalFile(filePath) {
 }
 
 // P0/S2: Bearer-Auth für /api/* (V3-Disziplin: constant-time Vergleich über SHA-256).
-// Audit H2: token is mandatory. Without a configured token nothing is authorized
-// and start() refuses to boot.
+// Ohne konfigurierten Token bleibt der Loopback-Dev-Betrieb offen (mit Warnung im Banner).
 function isAuthorized(req, token = BRIDGE_TOKEN) {
-  if (!token) return false;
+  if (!token) return true;
   const header = req?.headers?.authorization || '';
   const [scheme, value] = header.split(' ');
   if (!value || String(scheme).toLowerCase() !== 'bearer') return false;
@@ -152,48 +127,49 @@ function isAuthorized(req, token = BRIDGE_TOKEN) {
   return crypto.timingSafeEqual(a, b);
 }
 
-// Simple in-memory rate limit for costly POST routes (audit M4).
-const rateBuckets = new Map();
-function rateLimited(req, route, limit = 30, windowMs = 60000) {
-  const key = route + '|' + (req.socket.remoteAddress || 'local');
-  const nowMs = Date.now();
-  const hits = (rateBuckets.get(key) || []).filter((ts) => nowMs - ts < windowMs);
-  hits.push(nowMs);
-  rateBuckets.set(key, hits);
-  return hits.length > limit;
+function listOldNovaFolders() {
+  const desktop = path.resolve(process.cwd(), '..'); // Desktop ist parent von NOVA-META-Edition
+  const results = [];
+  try {
+    const items = fs.readdirSync(desktop, { withFileTypes: true });
+    for (const item of items) {
+      if (item.isDirectory() && (item.name.includes('NOVA') || item.name.includes('Nova') || item.name.includes('Ygdrassil') || item.name.includes('Yggdrasil'))) {
+        const p = path.join(desktop, item.name);
+        results.push({ name: item.name, path: p, hasContext: fs.existsSync(path.join(p, 'context')), hasGemini: fs.existsSync(path.join(p, '.gemini')) });
+      }
+    }
+  } catch (e) {
+    console.log('List old folders error:', e.message);
+  }
+  // Auch in OneDrive Desktop Pfad checken
+  const oneDriveDesktop = 'C:\\Users\\guerk\\OneDrive\\Desktop';
+  if (fs.existsSync(oneDriveDesktop)) {
+    try {
+      const items = fs.readdirSync(oneDriveDesktop, { withFileTypes: true });
+      for (const item of items) {
+        if (item.isDirectory() && (item.name.includes('NOVA') || item.name.includes('Nova'))) {
+          const p = path.join(oneDriveDesktop, item.name);
+          if (!results.find(r => r.name === item.name)) {
+            results.push({ name: item.name, path: p, hasContext: fs.existsSync(path.join(p, 'context')), hasGemini: fs.existsSync(path.join(p, '.gemini')) });
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  return results;
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
-  // Audit H2: Host validation (DNS rebinding) + loopback-only CORS.
-  const host = String(req.headers.host || '');
-  if (!isAllowedHost(host)) {
-    res.writeHead(403, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Forbidden host' }));
-    return;
-  }
-  const origin = String(req.headers.origin || '');
-  if (isAllowedOrigin(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
 
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
   console.log(`[HTTP] ${req.method} ${url.pathname}${url.search}`);
 
-  if (req.method === 'POST' && ['/api/chat', '/api/image', '/api/keys/validate'].includes(url.pathname)
-      && rateLimited(req, url.pathname)) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Too many requests' }));
-    return;
-  }
-
-  // Audit H2: /api/* always requires the Bearer token.
+  // P0/S2: /api/* braucht Bearer-Token sobald NOVA_BRIDGE_TOKEN gesetzt ist.
   if (url.pathname.startsWith('/api/') && !isAuthorized(req)) {
     res.writeHead(401, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Unauthorized' }));
@@ -215,6 +191,7 @@ const server = http.createServer(async (req, res) => {
           '/v6 - V6 Dashboard (Workflow Manager)',
           '/api/github/content?path=context/STRATEGY_MODEL_CONTINUITY.md - GitHub file',
           '/api/local/read?path=context/STRATEGY_MODEL_CONTINUITY.md - Local file',
+          '/api/local/old-folders - List old Nova folders',
           '/api/github/list?path=context - List GitHub dir',
           '/api/agents - Worker handshake (GET)',
           '/api/workflow - Tasks (GET/POST), /run, /cancel, /step-result, /cleanup, /merge (POST)',
@@ -227,6 +204,7 @@ const server = http.createServer(async (req, res) => {
           '/prework/* - Prework graphics (GET)',
           '/status - This status'
         ],
+        oldFolders: listOldNovaFolders()
       }, null, 2));
       return;
     }
@@ -461,6 +439,14 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // List old Nova folders
+    if (url.pathname === '/api/local/old-folders') {
+      const folders = listOldNovaFolders();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(folders, null, 2));
+      return;
+    }
+
     // Local file raw
     if (url.pathname.startsWith('/api/local/raw/')) {
       const filePath = url.pathname.replace('/api/local/raw/', '');
@@ -497,7 +483,7 @@ async function testConnections() {
     console.log('\\n[GitHub] Teste Verbindung...');
     if (!GITHUB_PAT) throw new Error('No PAT');
     const [owner, repo] = GITHUB_REPO.split('/');
-    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
       headers: { 'Authorization': `token ${GITHUB_PAT}`, 'Accept': 'application/vnd.github.v3+json' }
     });
     console.log(`[GitHub] Status: ${res.status} ${res.ok ? '✅ Connected' : '❌ Failed'}`);
@@ -510,25 +496,25 @@ async function testConnections() {
     }
   } catch (e) { console.error('[GitHub] Fehler:', e.message); }
 
+  console.log('\\n[Old Folders] Suche alte NOVA Ordner...');
+  const old = listOldNovaFolders();
+  console.log(`[Old Folders] Found ${old.length}:`, old.map(f => f.name).join(', '));
 }
 
 function start() {
   printBanner();
-  if (!BRIDGE_TOKEN) {
-    console.error('❌ NOVA_BRIDGE_TOKEN fehlt. Aus Sicherheitsgründen startet die Bridge ohne Token nicht.');
-    console.error('   Setze einen langen Zufallswert in .env, z. B. erzeugt mit: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"');
+  if (!META_API_KEY) {
+    console.error('❌ META_API_KEY fehlt in .env');
     process.exit(1);
   }
-  if (!META_API_KEY) {
-    console.warn('⚠️ META_API_KEY fehlt in .env — Meta-Provider bleiben deaktiviert, Bridge startet trotzdem.');
-  }
-  server.listen(PORT, HOST, async () => {
+  server.listen(PORT, '127.0.0.1', async () => {
   console.log(`\\n[HTTP Server] 🟢 Listening on http://127.0.0.1:${PORT}`);
   console.log(`[HTTP Server] Tommy: http://127.0.0.1:${PORT}/tommy`);
   console.log(`[HTTP Server] V6 Dashboard: http://127.0.0.1:${PORT}/v6`);
   console.log(`[HTTP Server] Status: http://127.0.0.1:${PORT}/status`);
   console.log(`[HTTP Server] GitHub Content: http://127.0.0.1:${PORT}/api/github/content?path=context/STRATEGY_MODEL_CONTINUITY.md`);
   console.log(`[HTTP Server] Local Read: http://127.0.0.1:${PORT}/api/local/read?path=context/STRATEGY_MODEL_CONTINUITY.md`);
+  console.log(`[HTTP Server] Old Folders: http://127.0.0.1:${PORT}/api/local/old-folders`);
   if (process.env.NOVA_SKIP_PROBE !== '1') await testConnections();
   console.log('\\n[NOVA Worker V2] 🟢 ACTIVE - REAL Internet-Brücke für Meta AI - Mit HTTP Server!');
   console.log('Lass Fenster offen!');
@@ -537,4 +523,4 @@ function start() {
 
 if (require.main === module) start();
 
-module.exports = { server, start, readLocalFile, resolveLocalPath, isAuthorized, PROJECT_ROOT };
+module.exports = { server, start, readLocalFile, resolveLocalPath, isAuthorized, listOldNovaFolders, PROJECT_ROOT };
