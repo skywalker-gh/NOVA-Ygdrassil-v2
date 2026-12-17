@@ -307,8 +307,8 @@ The repository also contains archived design material and connector references. 
 ### Install
 
 ```bash
-git clone https://github.com/skywalker-gh/NOVA-Yggdrasil-v2.git
-cd NOVA-Yggdrasil-v2
+git clone https://github.com/skywalker-gh/NOVA-Ygdrassil-v2.git
+cd NOVA-Ygdrassil-v2
 npm ci
 ```
 
