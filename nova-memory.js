@@ -3,16 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 
-// Privacy (audit K2): user-profile.md is NOT a default source. It is only
-// included when explicitly opted in via NOVA_INCLUDE_USER_PROFILE=1, because
-// memory context is sent to every selected external provider.
 const DOCS = [
-  { id: 'shared-context', rel: 'SHARED_CONTEXT.md' },
   { id: 'project-context', rel: 'PROJECT_CONTEXT.md' },
   { id: 'models-consensus', rel: 'ecosystem-memory/models-consensus.md' },
   { id: 'agent-bus-state', rel: 'ecosystem-memory/agent-bus-state.md' },
+  { id: 'user-profile', rel: 'ecosystem-memory/user-profile.md' },
 ];
-const USER_PROFILE_DOC = { id: 'user-profile', rel: 'ecosystem-memory/user-profile.md' };
 
 function readIf(pathname, maxChars) {
   try {
@@ -43,10 +39,9 @@ function approvalsDigest(tasksDir, limit = 5) {
   } catch { return null; }
 }
 
-function collectSources({ contextDir, tasksDir, includeUserProfile }) {
+function collectSources({ contextDir, tasksDir }) {
   const out = [];
-  const docs = includeUserProfile ? [...DOCS, USER_PROFILE_DOC] : DOCS;
-  for (const d of docs) {
+  for (const d of DOCS) {
     const hit = readIf(path.join(contextDir, d.rel), 12000);
     if (hit) out.push({ id: d.id, path: d.rel, ...hit });
   }
@@ -78,10 +73,10 @@ function buildContext(sources, budget = 6000) {
   return { system, used, truncated, totalChars: system.length };
 }
 
-function createMemory({ contextDir, tasksDir, includeUserProfile = process.env.NOVA_INCLUDE_USER_PROFILE === '1' }) {
+function createMemory({ contextDir, tasksDir }) {
   return {
     index() {
-      const sources = collectSources({ contextDir, tasksDir, includeUserProfile });
+      const sources = collectSources({ contextDir, tasksDir });
       return {
         at: new Date().toISOString(),
         sources: sources.map((s) => ({ id: s.id, path: s.path, chars: s.chars, mtimeMs: s.mtimeMs })),
@@ -89,7 +84,7 @@ function createMemory({ contextDir, tasksDir, includeUserProfile = process.env.N
       };
     },
     context(budget) {
-      const sources = collectSources({ contextDir, tasksDir, includeUserProfile });
+      const sources = collectSources({ contextDir, tasksDir });
       return { at: new Date().toISOString(), ...buildContext(sources, budget) };
     },
   };
