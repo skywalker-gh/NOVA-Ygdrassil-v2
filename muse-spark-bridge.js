@@ -313,6 +313,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+
+    // Asset fallback: original graphics/sounds live in the original repo.
+    const assetFallback = (rel) => {
+      const raw = 'https://raw.githubusercontent.com/skywalker-gh/NOVA-META-Edition/main/' +
+        rel.split('/').map(encodeURIComponent).join('/');
+      res.writeHead(302, { Location: raw }); res.end();
+    };
     // Static grafik assets for /tommy (public banner, same-origin <img>).
     if (url.pathname.startsWith('/grafik/') && req.method === 'GET') {
       let name = url.pathname.slice('/grafik/'.length);
@@ -322,7 +329,8 @@ const server = http.createServer(async (req, res) => {
         : ext === '.png' ? 'image/png' : ext === '.gif' ? 'image/gif'
         : ext === '.webp' ? 'image/webp' : ext === '.ico' ? 'image/x-icon' : null;
       if (!name || !mime) { sendJson(res, 404, { error: 'Not found' }); return; }
-      const full = resolveLocalPath('grafik/' + name); // containment + sensitive checks
+      const full = resolveLocalPath('grafik/' + name);
+      if (!fs.existsSync(full)) { assetFallback('grafik/' + name); return; }
       res.writeHead(200, { 'Content-Type': mime });
       res.end(fs.readFileSync(full));
       return;
@@ -335,7 +343,8 @@ const server = http.createServer(async (req, res) => {
       const ext = path.extname(name).toLowerCase();
       const mime = ext === '.mp3' ? 'audio/mpeg' : ext === '.json' ? 'application/json' : null;
       if (!name || !mime) { sendJson(res, 404, { error: 'Not found' }); return; }
-      const full = resolveLocalPath('context/nova-sounds/' + name); // containment + sensitive checks
+      const full = resolveLocalPath('context/nova-sounds/' + name);
+      if (!fs.existsSync(full)) { assetFallback('context/nova-sounds/' + name); return; }
       if (mime === 'application/json') {
         res.writeHead(200, { 'Content-Type': mime });
         res.end(fs.readFileSync(full));
@@ -376,6 +385,7 @@ const server = http.createServer(async (req, res) => {
         : ext === '.png' ? 'image/png' : null;
       if (!name || !mime) { sendJson(res, 404, { error: 'Not found' }); return; }
       const full = resolveLocalPath('context/Grafik Prework for Web and Design/' + name);
+      if (!fs.existsSync(full)) { assetFallback('context/Grafik Prework for Web and Design/' + name); return; }
       res.writeHead(200, { 'Content-Type': mime });
       res.end(fs.readFileSync(full));
       return;
