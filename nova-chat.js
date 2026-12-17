@@ -8,7 +8,7 @@ const META_BASE = process.env.META_ENDPOINT || 'https://api.meta.ai/v1';
 
 const PROVIDERS = {
   spark: {
-    label: 'Muse Spark', model: process.env.MUSE_SPARK_MODEL || 'muse-spark-1.3',
+    label: 'Muse Spark', model: process.env.MUSE_SPARK_MODEL || 'muse-spark-1.3-contributor',
     kind: 'openai-chat', url: process.env.NOVA_CHAT_URL_META || `${META_BASE}/chat/completions`,
     envKey: 'META_API_KEY', maxTokens: 3000, // heavy reasoner: ~150 tokens even for "OK"
     role: 'You are Muse Spark, NOVA privileged orchestrator. Plan concretely from project memory, cite it, end with the next action.',
@@ -81,7 +81,7 @@ async function postJson(url, headers, body, timeoutMs = 60000) {
   } finally { clearTimeout(to); }
 }
 
-async function chatOnce(providerId, { message, system, key, timeoutMs = 60000 }) {
+async function chatOnce(providerId, { message, system, key }) {
   const p = PROVIDERS[providerId];
   const started = Date.now();
   const fail = (error) => ({ provider: providerId, label: p.label, model: p.model, ok: false, error, latencyMs: Date.now() - started });
@@ -91,7 +91,7 @@ async function chatOnce(providerId, { message, system, key, timeoutMs = 60000 })
       if (system) messages.push({ role: 'system', content: system });
       messages.push({ role: 'user', content: message });
       const r = await postJson(p.url, { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        { model: p.model, messages, temperature: 0.5, max_tokens: p.maxTokens || 1200 }, timeoutMs);
+        { model: p.model, messages, temperature: 0.5, max_tokens: p.maxTokens || 1200 });
       if (!r.ok) return fail(`HTTP ${r.status}: ${r.text.slice(0, 300)}`);
       const d = JSON.parse(r.text);
       return { provider: providerId, label: p.label, model: d.model || p.model, ok: true, reply: d.choices?.[0]?.message?.content || '(empty)', latencyMs: Date.now() - started };
@@ -99,15 +99,14 @@ async function chatOnce(providerId, { message, system, key, timeoutMs = 60000 })
     if (p.kind === 'anthropic') {
       const body = { model: p.model, max_tokens: p.maxTokens || 1200, messages: [{ role: 'user', content: message }] };
       if (system) body.system = system;
-      const r = await postJson(p.url, { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }, body, timeoutMs);
+      const r = await postJson(p.url, { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }, body);
       if (!r.ok) return fail(`HTTP ${r.status}: ${r.text.slice(0, 300)}`);
       const d = JSON.parse(r.text);
       return { provider: providerId, label: p.label, model: d.model || p.model, ok: true, reply: (d.content || []).map((c) => c.text || '').join('\n') || '(empty)', latencyMs: Date.now() - started };
     }
     if (p.kind === 'google') {
-      // Gemini key via header, never as URL query (logs/proxies).
-      const r = await postJson(`${p.url}/${encodeURIComponent(p.model)}:generateContent`, { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        { contents: [{ parts: [{ text: (system ? system + '\n\n' : '') + message }] }] }, timeoutMs);
+      const r = await postJson(`${p.url}/${p.model}:generateContent?key=${encodeURIComponent(key)}`, { 'Content-Type': 'application/json' },
+        { contents: [{ parts: [{ text: (system ? system + '\n\n' : '') + message }] }] });
       if (!r.ok) return fail(`HTTP ${r.status}: ${r.text.slice(0, 300)}`);
       const d = JSON.parse(r.text);
       const parts = d.candidates?.[0]?.content?.parts || [];
@@ -124,21 +123,17 @@ function createChat({ contextDir, memory }) {
     providers() {
       return Object.entries(PROVIDERS).map(([id, p]) => ({ id, label: p.label, model: p.model, kind: p.kind }));
     },
-    async fanOut({ message, providers, keys = {}, memoryBudget = 4000, timeoutMs = 60000 } = {}) {
-      if (!Array.isArray(providers)) return { error: 'providers: array of 1..8 known ids required', code: 400 };
-      if (!keys || typeof keys !== 'object' || Array.isArray(keys)) return { error: 'keys: object required', code: 400 };
-      const budget = Math.min(Math.max(Number(memoryBudget) || 4000, 500), 20000);
-      const timeout = Math.min(Math.max(Number(timeoutMs) || 60000, 1000), 180000);
+    async fanOut({ message, providers, keys = {}, memoryBudget = 4000, timeoutMs = 60000 }) {
       const ids = [...new Set(providers)].filter((id) => PROVIDERS[id]);
       if (typeof message !== 'string' || !message.trim() || message.length > 8000) {
         return { error: 'message: 1..8000 chars', code: 400 };
       }
       if (!ids.length || ids.length > 8) return { error: 'providers: 1..8 known ids', code: 400 };
-      const mem = memory.context(budget);
+      const mem = memory.context(memoryBudget);
       const results = await Promise.all(ids.map(async (id) => {
         const { key, source } = resolveKey(id, keys[id], contextDir);
         if (!key) return { provider: id, label: PROVIDERS[id].label, model: PROVIDERS[id].model, ok: false, error: 'no key (add in V6 or server .env)', latencyMs: 0 };
-        const r = await chatOnce(id, { message, system: `${PROVIDERS[id].role}\n\n${mem.system}`, key, timeoutMs: timeout });
+        const r = await chatOnce(id, { message, system: `${PROVIDERS[id].role}\n\n${mem.system}`, key });
         r.keySource = source;
         return r;
       }));
