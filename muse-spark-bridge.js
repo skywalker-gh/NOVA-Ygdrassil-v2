@@ -16,6 +16,25 @@ const PORT = process.env.PORT || process.env.NOVA_PORT || 8000;
 const HOST = process.env.NOVA_HOST || '127.0.0.1';
 const BRIDGE_TOKEN = process.env.NOVA_BRIDGE_TOKEN || '';
 
+// Cloud deploys (e.g. Railway) serve under a public hostname, not loopback.
+// Allow that exact host: Railway injects RAILWAY_PUBLIC_DOMAIN automatically;
+// NOVA_ALLOWED_HOSTS (comma-separated) covers custom domains. Loopback stays
+// allowed for local use. /api/* still requires the Bearer token.
+const ALLOWED_HOSTS = new Set(
+  [process.env.RAILWAY_PUBLIC_DOMAIN, ...(process.env.NOVA_ALLOWED_HOSTS || '').split(',')]
+    .map((h) => String(h || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, ''))
+    .filter(Boolean)
+);
+function isAllowedHost(hostHeader) {
+  const host = String(hostHeader || '').toLowerCase();
+  if (/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) return true;
+  return ALLOWED_HOSTS.has(host.replace(/:\d+$/, ''));
+}
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  try { return isAllowedHost(new URL(origin).host); } catch { return false; }
+}
+
 function printBanner() {
   console.log('[MUSE SPARK BRIDGE V2] 🟢 Starting REAL Server...');
   console.log(`Repo: ${GITHUB_REPO}`);
@@ -148,13 +167,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   // Audit H2: Host validation (DNS rebinding) + loopback-only CORS.
   const host = String(req.headers.host || '');
-  if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) {
+  if (!isAllowedHost(host)) {
     res.writeHead(403, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Forbidden host' }));
     return;
   }
   const origin = String(req.headers.origin || '');
-  if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) {
+  if (isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
