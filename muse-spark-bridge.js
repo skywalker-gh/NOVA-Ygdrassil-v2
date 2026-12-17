@@ -12,7 +12,7 @@ const crypto = require('crypto');
 const META_API_KEY = process.env.META_API_KEY;
 const GITHUB_PAT = process.env.GITHUB_PAT || process.env.GITHUB_TOKEN;
 const GITHUB_REPO = process.env.GITHUB_REPO || process.env.GITHUB_REPOSITORY || 'skywalker-gh/NOVA-META-Edition';
-const PORT = process.env.NOVA_PORT || 8000;
+const PORT = process.env.PORT || process.env.NOVA_PORT || 8000;
 const BRIDGE_TOKEN = process.env.NOVA_BRIDGE_TOKEN || '';
 
 function printBanner() {
@@ -507,7 +507,7 @@ function start() {
     console.error('❌ META_API_KEY fehlt in .env');
     process.exit(1);
   }
-  server.listen(PORT, '127.0.0.1', async () => {
+  server.listen(PORT, process.env.NOVA_HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1'), async () => {
   console.log(`\\n[HTTP Server] 🟢 Listening on http://127.0.0.1:${PORT}`);
   console.log(`[HTTP Server] Tommy: http://127.0.0.1:${PORT}/tommy`);
   console.log(`[HTTP Server] V6 Dashboard: http://127.0.0.1:${PORT}/v6`);
