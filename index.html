@@ -241,7 +241,7 @@ body{font-family:Verdana, Geneva, sans-serif;background:#0a0a0a;color:#fff;line-
 <button class="btn-neon" onclick="wfRefresh()">▶ Connect</button>
 <details style="margin-left:8px"><summary class="small" style="cursor:pointer">Advanced</summary>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
-<div><div class="small">Bridge URL</div><input id="wfBridge" class="input" value="http://127.0.0.1:8000"></div>
+<div><div class="small">Bridge URL</div><input id="wfBridge" class="input" value="" placeholder="auto (same server)"></div>
 <div><div class="small">Bridge token (session only, never stored)</div><input id="wfToken" class="input" type="password" placeholder="NOVA_BRIDGE_TOKEN (only if set in .env)"></div>
 </div></details>
 </div>
@@ -418,7 +418,7 @@ function handleFiles(files){if(!files||files.length===0)return;let names=[...fil
 const TECH_PROVIDER = {spark:'spark',wonder:'wonder',image:'spark',sam:'spark',code:'spark',llama:'spark',chatgpt:'chatgpt',grok:'grok',gemini:'gemini','gemini-cli':'gemini',codex:'chatgpt',claude:'claude'};
 const TECH_KEY = {spark:'meta',wonder:'meta',chatgpt:'openai',grok:'grok',claude:'claude',gemini:'gemini'};
 function wfChatKeys() { try { return JSON.parse(sessionStorage.getItem('nova_keys_v6') || '{}'); } catch { return {}; } }
-function wfChatBase() { const el = document.getElementById('wfBridge'); return ((el && el.value) || 'http://127.0.0.1:8000').replace(/\/+$/, ''); }
+function wfChatBase() { const el = document.getElementById('wfBridge'); const auto = (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) ? window.location.origin : 'http://127.0.0.1:8000'; return ((el && el.value) || auto).replace(/\/+$/, ''); }
 function wfChatHeaders() { const h = {'Content-Type':'application/json'}; try { if (wfTokenMem) h['Authorization'] = 'Bearer ' + wfTokenMem; } catch {} return h; }
 async function sendMessage(){
   const input=document.getElementById('input');const text=input.value.trim();if(!text)return;input.value='';
@@ -470,7 +470,7 @@ document.getElementById('input').addEventListener('keydown',(e)=>{if(e.key==='En
 let wfTokenMem = '';
 let wfCurrentTask = null;
 let wfPollTimer = null;
-function wfBase() { return (document.getElementById('wfBridge').value || '').replace(/\/+$/, ''); }
+function wfBase() { return wfChatBase(); }
 function wfHeaders() { const h = { 'Content-Type': 'application/json' }; if (wfTokenMem) h['Authorization'] = 'Bearer ' + wfTokenMem; return h; }
 function wfSetConn(t) { document.getElementById('wfConn').textContent = t; }
 function wfSetBlinker(on) { document.getElementById('wfBlinker').className = 'tech-light ' + (on ? 'light-green blink' : 'light-gray'); }
