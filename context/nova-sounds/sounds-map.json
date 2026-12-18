@@ -1,0 +1,53 @@
+{
+  "ambientOriginals": {
+    "basePath": "/sounds/",
+    "rights": "user originals, all rights cleared",
+    "tracks": [
+      "Gee - Autonom (Original Mix).mp3",
+      "Ali Tat - Ghost (Gee Remix).mp3",
+      "Marco D - Black Rose (Gee Remix) [Gee Mastering] 06.06.2017.mp3"
+    ]
+  },
+  "basePath": "/nova-sounds/",
+  "bpm": 128,
+  "created": "2026-10-25",
+  "installed": "2026-11-03",
+  "note": "UI/ambient mp3s are the designed pack (source: Ghost Gee Remix); music bed additionally rotates the user originals via /sounds/. Pruned 2026-11-04: user deleted silent/broken UI files (clicks, blip, confirm, whooshes, hover, decay); V6 uses the bass pair. Unmapped but present: nova_crystal_ambient.mp3, nova_welcome_celeste.mp3, nova_welcome_with_ambient.mp3.",
+  "pairings": {
+    "importantAction": [
+      "bassThump"
+    ],
+    "normalClick": [
+      "bassHit"
+    ]
+  },
+  "pruned": "2026-11-04",
+  "sounds": {
+    "ambientPad": {
+      "duration": 8.05,
+      "file": "nova_ambient_intro_pad.mp3",
+      "type": "ambient",
+      "volumeHint": 0.25
+    },
+    "bassHit": {
+      "duration": 1.23,
+      "file": "nova_ui_bass_hit.mp3",
+      "type": "ui",
+      "volumeHint": 0.6
+    },
+    "bassThump": {
+      "duration": 2.04,
+      "file": "nova_ui_bass_thump.mp3",
+      "type": "ui",
+      "volumeHint": 0.55
+    },
+    "introAmbient": {
+      "duration": 14.03,
+      "file": "nova_intro_video_ambient.mp3",
+      "type": "ambient",
+      "volumeHint": 0.3
+    }
+  },
+  "source": "Ali Tat – Ghost (Gee Remix)",
+  "version": "3.1.0"
+}
