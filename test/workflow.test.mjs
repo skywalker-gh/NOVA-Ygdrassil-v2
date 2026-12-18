@@ -37,7 +37,7 @@ async function waitFor(cond, label, timeoutMs = 30000) {
 before(async () => {
   child = spawn(process.execPath, ['muse-spark-bridge.js'], {
     cwd: path.resolve('.'),
-    env: { ...process.env, NOVA_PORT: String(PORT), NOVA_BRIDGE_TOKEN: TOKEN, NOVA_WORKER_MOCK: '1', NOVA_TASKS_DIR: TASKS, NOVA_SKIP_PROBE: '1' },
+    env: { ...process.env, PORT: '', NOVA_PORT: String(PORT), NOVA_BRIDGE_TOKEN: TOKEN, META_API_KEY: 'test-dummy-key', NOVA_WORKER_MOCK: '1', NOVA_TASKS_DIR: TASKS, NOVA_SKIP_PROBE: '1' },
     stdio: 'ignore', windowsHide: true,
   });
   await waitFor(async () => {
@@ -245,15 +245,20 @@ test('WF: /v6 serves the V6 dashboard (public, same-origin UI)', async () => {
   }
 });
 
-test('WF: static asset routes 404 cleanly without shipped binaries (v2)', async () => {
+test('WF: static asset routes serve original art, block escapes and non-assets', async () => {
   const auth = { authorization: `Bearer ${TOKEN}` };
-  // v2 ships no grafik/sounds/prework binaries; routes must miss cleanly
-  // and still block escapes and non-asset extensions.
-  for (const u of ['/grafik/NOVA_Ygdrassil_Banner.jpg', '/grafik/nope.png', '/grafik/x.txt',
-    '/nova-sounds/nova_ui_bass_hit.mp3', '/nova-sounds/nope.mp3', '/nova-sounds/x.txt',
-    '/prework/NOVA-TOP-LAYER%20Kopie.png', '/prework/nope.png', '/prework/x.txt',
+  // Original graphics/sounds ship in the repo again: shipped files serve 200,
+  // missing names fall back (302) to the original repo. Never a hang or 500.
+  for (const u of ['/grafik/NOVA_Ygdrassil_Banner.jpg', '/grafik/nope.png',
+    '/nova-sounds/nova_ui_bass_hit.mp3', '/nova-sounds/nope.mp3',
+    '/prework/NOVA-TOP-LAYER%20Kopie.png', '/prework/nope.png']) {
+    const r = await fetch(BASE + u, { headers: auth, redirect: 'manual' });
+    assert.ok(r.status === 200 || r.status === 302, u + ' -> ' + r.status);
+    await r.arrayBuffer();
+  }
+  for (const u of ['/grafik/x.txt', '/nova-sounds/x.txt', '/prework/x.txt',
     '/grafik/../../package.json']) {
-    const r = await fetch(BASE + u, { headers: auth });
+    const r = await fetch(BASE + u, { headers: auth, redirect: 'manual' });
     assert.equal(r.status, 404, u);
     await r.arrayBuffer();
   }
