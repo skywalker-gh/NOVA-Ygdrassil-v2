@@ -1056,7 +1056,7 @@ function wfPersist() {
 (function () {
   try {
     var host = (typeof location !== 'undefined' && location.hostname) || '';
-    if (host === '127.0.0.1' || host === 'localhost' || host === '') return;
+    if (!host.endsWith('github.io')) return; // bridge (local + Railway) serves /prework/* itself
     var base = 'context/Grafik%20Prework%20for%20Web%20and%20Design/';
     function swap(id, file) {
       var el = document.getElementById(id);
