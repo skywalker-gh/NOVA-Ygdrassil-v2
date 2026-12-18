@@ -401,6 +401,17 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Meta model list (names only, no key) to diagnose Spark/Wonder access.
+    if (url.pathname === '/api/meta/models' && req.method === 'GET') {
+      const base = process.env.META_ENDPOINT || 'https://api.meta.ai/v1';
+      const r = await fetch(base + '/models', { headers: { Authorization: 'Bearer ' + META_API_KEY } });
+      const t = await r.text();
+      let ids = [];
+      try { ids = (JSON.parse(t).data || []).map(m => m.id); } catch {}
+      sendJson(res, 200, { status: r.status, models: ids });
+      return;
+    }
+
     // ---- Memory index + provider fan-out ----
     if (url.pathname === '/api/memory/index' && req.method === 'GET') {
       sendJson(res, 200, memory.index());
