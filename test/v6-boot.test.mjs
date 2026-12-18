@@ -137,7 +137,7 @@ test('V6: green signal first, favicon, meta link, 3-brains header', () => {
 test('V6: musicbox card in top layer, 2-track playlist, click sounds removed', () => {
   assert.ok(html.includes('id="topLayer"'), 'top layer required');
   assert.ok(html.includes('NOVA-SECOND-LAYER'), 'second layer background required');
-  assert.ok(html.includes('NOVA_Ygdrassil_Banner.jpg'), 'banner uses original brand art');
+  assert.ok(html.includes('NOVA-TOP-LAYER'), 'banner uses original top-layer art');
   assert.ok(html.includes('id="novaPlayer"'), 'player card required');
   assert.ok(html.includes('NEON CITY'), 'track 1 name required');
   assert.ok(html.includes('CYBERLOPOT'), 'track 1 artist required');
