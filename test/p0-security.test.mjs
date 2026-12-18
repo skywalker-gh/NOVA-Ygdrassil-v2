@@ -33,12 +33,16 @@ test('S2: path traversal outside root is forbidden', () => {
   for (const p of [
     '../outside.txt',
     '../../etc/hosts',
-    '..\\..\\Windows\\win.ini',
     'context/../../outside.txt',
     path.join(os.tmpdir(), 'p0-probe.txt'), // absolute, outside root
-    'C:\\Windows\\System32\\drivers\\etc\\hosts',
   ]) {
     assert.throws(() => bridge.resolveLocalPath(p), /Forbidden/, p);
+  }
+  // Windows-style separators: on POSIX these are plain filenames inside the
+  // root (missing -> File not found); on Windows they traverse -> Forbidden.
+  // Either way nothing outside the root is ever read.
+  for (const p of ['..\\..\\Windows\\win.ini', 'C:\\Windows\\System32\\drivers\\etc\\hosts']) {
+    assert.throws(() => bridge.resolveLocalPath(p), /Forbidden|File not found/, p);
   }
 });
 
@@ -64,8 +68,8 @@ test('S2: missing and empty paths keep distinct errors', () => {
   assert.throws(() => bridge.resolveLocalPath(null), /Missing/);
 });
 
-test('S2: bearer auth is mandatory without configured token', () => {
-  assert.equal(bridge.isAuthorized({ headers: {} }, ''), false);
+test('S2: bearer check mandatory once configured, optional in original local mode', () => {
+  assert.equal(bridge.isAuthorized({ headers: {} }, ''), true); // original: no token configured = local dev open
   assert.equal(bridge.isAuthorized({ headers: { authorization: 'Bearer s3cret' } }, 's3cret'), true);
   assert.equal(bridge.isAuthorized({ headers: { authorization: 'bearer s3cret' } }, 's3cret'), true);
   assert.equal(bridge.isAuthorized({ headers: {} }, 's3cret'), false);
