@@ -42,7 +42,7 @@ before(async () => {
   child = spawn(process.execPath, ['muse-spark-bridge.js'], {
     cwd: path.resolve('.'),
     env: {
-      ...process.env, NOVA_PORT: String(PORT), NOVA_BRIDGE_TOKEN: TOKEN,
+      ...process.env, PORT: '', NOVA_PORT: String(PORT), NOVA_BRIDGE_TOKEN: TOKEN, META_API_KEY: 'test-dummy-key',
       NOVA_WORKER_MOCK: '1', NOVA_TASKS_DIR: TASKS, NOVA_SKIP_PROBE: '1',
       NOVA_URL_META: fakeUrl, NOVA_URL_OPENAI: fakeUrl, NOVA_URL_CODEX: fakeUrl,
       NOVA_URL_GROK: fakeUrl, NOVA_URL_CLAUDE: fakeUrl, NOVA_URL_GEMINI: fakeUrl,
