@@ -145,6 +145,7 @@ function buildCtx() {
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     fetch,
+    location: { hostname: '127.0.0.1', origin: 'http://127.0.0.1:8000' },
     setTimeout: () => 0,
     clearTimeout: () => {},
     setInterval: () => 0,
