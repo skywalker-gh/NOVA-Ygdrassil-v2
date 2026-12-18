@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci
+      - name: Syntax checks
+        run: |
+          node --check muse-spark-bridge.js
+          node --check nova-chat.js
+          node --check nova-memory.js
+          node --check nova-workflow.js
+      - name: Root tests
+        run: npm test
+      - name: connector-v3 tests
+        working-directory: connector-v3
+        run: |
+          npm ci
+          npm test
