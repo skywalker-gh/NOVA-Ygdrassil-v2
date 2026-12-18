@@ -169,8 +169,21 @@ const server = http.createServer(async (req, res) => {
 
   console.log(`[HTTP] ${req.method} ${url.pathname}${url.search}`);
 
-  // P0/S2: /api/* braucht Bearer-Token sobald NOVA_BRIDGE_TOKEN gesetzt ist.
-  if (url.pathname.startsWith('/api/') && !isAuthorized(req)) {
+  // Automated for Gürkan: same-origin page may chat without typing the token.
+  // Other /api/* routes still require Bearer. Rate limit protects credits.
+  const sameOriginChat = url.pathname === '/api/chat' && req.method === 'POST' &&
+    String(req.headers.origin || '').replace(/\/+$/, '') ===
+      ('https://' + String(req.headers.host || ''));
+  if (sameOriginChat && !isAuthorized(req)) {
+    const now = Date.now();
+    global.__novaChatHits = (global.__novaChatHits || []).filter(t => now - t < 60000);
+    if (global.__novaChatHits.length >= 20) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Rate limit: max 20 chats/minute' }));
+      return;
+    }
+    global.__novaChatHits.push(now);
+  } else if (url.pathname.startsWith('/api/') && !isAuthorized(req)) {
     res.writeHead(401, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Unauthorized' }));
     return;
