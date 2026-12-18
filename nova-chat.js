@@ -90,8 +90,17 @@ async function chatOnce(providerId, { message, system, key }) {
       const messages = [];
       if (system) messages.push({ role: 'system', content: system });
       messages.push({ role: 'user', content: message });
-      const r = await postJson(p.url, { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        { model: p.model, messages, temperature: 0.5, max_tokens: p.maxTokens || 1200 });
+      const fallbacks = providerId === 'spark'
+        ? [p.model, 'muse-spark-1.3', 'muse-spark-1.3-contributor', 'muse-spark-1.0']
+        : providerId === 'wonder'
+        ? [p.model, 'muse-wonder-1.0', 'muse-spark-1.3']
+        : [p.model];
+      let r = null;
+      for (const model of [...new Set(fallbacks)]) {
+        r = await postJson(p.url, { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+          { model, messages, temperature: 0.5, max_tokens: p.maxTokens || 1200 });
+        if (r.ok || r.status !== 404) break;
+      }
       if (!r.ok) return fail(`HTTP ${r.status}: ${r.text.slice(0, 300)}`);
       const d = JSON.parse(r.text);
       return { provider: providerId, label: p.label, model: d.model || p.model, ok: true, reply: d.choices?.[0]?.message?.content || '(empty)', latencyMs: Date.now() - started };
