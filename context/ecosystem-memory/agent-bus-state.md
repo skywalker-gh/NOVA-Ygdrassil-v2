@@ -1,9 +1,15 @@
-# Agent Bus State (2026-12-19)
-- Cloud fan-out live: ChatGPT, Grok, Claude, Gemini, Codex green.
-- Spark/Wonder cloud: model_not_found for every name; Meta key in
-  Railway is valid but its model list is empty (no entitlement).
-  Gürkan checks the Meta Model API dashboard himself. Never ask keys.
-- Chat automated: page chats same-origin without token entry,
-  max 20 chats/minute, daily spend guard 500 provider calls.
-- Bridge remembers last 50 chats; Muse can read them via history.
-- CI green (Node 24), Railway ACTIVE, original graphics/sounds live.
+# Agent Bus State (2026-12-19, evening)
+- Gardener: Gürkan Gür, aka gee, Metakern, architect, Human Authority.
+- Cloud fan-out live: Muse (13th root), ChatGPT, Grok, Claude,
+  Gemini, Codex green. Original graphics/sounds, CI green, Railway ACTIVE.
+- Spark/Wonder: Meta support case open. Railway runs US West
+  (California), dynamic outbound IP, no static IP (Pro plan only).
+  Meta (Manas) checks model access for US-origin requests.
+  Never ask Gürkan for keys; never repeat dashboard steps.
+- Chat automated: same-origin, 20 chats/min, spend guard
+  500 provider calls/day. Bridge remembers last 50 chats.
+- Health: /api/health shows provider lamps (ok/fail, last error),
+  spend today, history size. Circuit breaker pauses a provider
+  10 min after 5 failures in a row.
+- Next architecture steps (council consensus): persistent memory
+  files, health/limits as real components, mobile polish.
