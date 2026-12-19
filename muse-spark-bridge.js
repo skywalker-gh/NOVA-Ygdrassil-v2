@@ -408,7 +408,19 @@ const server = http.createServer(async (req, res) => {
       const t = await r.text();
       let ids = [];
       try { ids = (JSON.parse(t).data || []).map(m => m.id); } catch {}
-      sendJson(res, 200, { status: r.status, models: ids });
+      const cr = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + META_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'muse-spark-1.3', messages: [{ role: 'user', content: 'ping' }], max_tokens: 1 }),
+      });
+      await cr.text();
+      sendJson(res, 200, {
+        status: r.status, models: ids,
+        modelsRequestId: r.headers.get('x-request-id'),
+        chatStatus: cr.status,
+        chatRequestId: cr.headers.get('x-request-id'),
+        at: new Date().toISOString(),
+      });
       return;
     }
 
