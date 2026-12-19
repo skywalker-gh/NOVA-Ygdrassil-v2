@@ -1,44 +1,51 @@
 [
  {
-  "at": "2026-12-19T19:04:40.449Z",
-  "provider": "gemini",
-  "ok": true,
-  "error": null,
-  "spendToday": 6
- },
- {
-  "at": "2026-12-19T19:04:40.449Z",
-  "provider": "chatgpt",
-  "ok": true,
-  "error": null,
-  "spendToday": 6
- },
- {
-  "at": "2026-12-19T19:04:40.449Z",
+  "at": "2026-12-19T20:14:31.619Z",
   "provider": "spark",
   "ok": false,
   "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the m",
-  "spendToday": 6
+  "spendToday": 7
  },
  {
-  "at": "2026-12-19T19:04:40.449Z",
+  "at": "2026-12-19T20:14:31.619Z",
+  "provider": "wonder",
+  "ok": false,
+  "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the m",
+  "spendToday": 7
+ },
+ {
+  "at": "2026-12-19T20:14:31.619Z",
+  "provider": "gemini",
+  "ok": true,
+  "error": null,
+  "spendToday": 7
+ },
+ {
+  "at": "2026-12-19T20:14:31.619Z",
+  "provider": "chatgpt",
+  "ok": true,
+  "error": null,
+  "spendToday": 7
+ },
+ {
+  "at": "2026-12-19T20:14:31.619Z",
   "provider": "grok",
   "ok": true,
   "error": null,
-  "spendToday": 6
+  "spendToday": 7
  },
  {
-  "at": "2026-12-19T19:04:40.449Z",
+  "at": "2026-12-19T20:14:31.619Z",
   "provider": "muse",
   "ok": true,
   "error": null,
-  "spendToday": 6
+  "spendToday": 7
  },
  {
-  "at": "2026-12-19T19:04:40.449Z",
+  "at": "2026-12-19T20:14:31.619Z",
   "provider": "claude",
   "ok": true,
   "error": null,
-  "spendToday": 6
+  "spendToday": 7
  }
 ]
