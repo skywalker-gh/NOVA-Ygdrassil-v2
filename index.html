@@ -90,6 +90,7 @@ body{font-family:Verdana, Geneva, sans-serif;background:#0a0a0a;color:#fff;line-
 #topLayer{background:linear-gradient(rgba(10,10,10,.8),rgba(10,10,10,.8)),url('/prework/NOVA-SECOND-LAYER.png') center/cover,#111}
 #topLayer:hover{border-color:#0064e0;box-shadow:0 0 18px rgba(0,100,224,.55),0 0 42px rgba(0,100,224,.25)}
 .wf-dock-card.sel.tech-grad{border:1px solid transparent;background:linear-gradient(#151515,#151515) padding-box,linear-gradient(135deg,#0064e0,#a3e635) border-box;box-shadow:0 0 14px rgba(0,100,224,.5),0 0 30px rgba(163,230,53,.4)}
+.wf-dock-card.sel.tech-muse{border:2px solid transparent;background:linear-gradient(#151515,#151515) padding-box,linear-gradient(135deg,#a855f7,#f97316) border-box;box-shadow:0 0 14px rgba(168,85,247,.55),0 0 30px rgba(249,115,22,.45)}
 .wf-dock-card.sel.tech-green{border-color:#a3e635;box-shadow:0 0 14px rgba(163,230,53,.5)}
 #chatLayer:hover{border:1px solid transparent;background:linear-gradient(#111,#111) padding-box,linear-gradient(135deg,#a3e635,#f97316) border-box;box-shadow:0 0 22px rgba(163,230,53,.4),0 0 55px rgba(249,115,22,.28)}
 .top-flex{display:flex;gap:20px;align-items:flex-start}
@@ -188,7 +189,7 @@ body{font-family:Verdana, Geneva, sans-serif;background:#0a0a0a;color:#fff;line-
 <div class="chat-wrap">
 <div class="card" id="chatLayer">
 <h2 style="font-size:28px" class="header-lila">NOVA <span style='font-weight:400;font-size:20px'>// Chat 💻</span> <span id="chatLight" class="tech-light light-gray"></span> <span id="chatActive" class="small"></span></h2>
-<p style="font-size:13px;margin-top:6px;color:#9ca3af"><span style="font-weight:800">Multi-Agent Bus - Chat</span> <span style="font-weight:400">Bridge & MCP Tunnel</span><br><span style="font-weight:800;color:#0064e0">Muse Spark Version 1.0</span> <span style="font-weight:400">runs the Multi-Agent Bus: every selected agent answers in parallel from shared project memory</span></p>
+<p style="font-size:13px;margin-top:6px;color:#9ca3af"><span style="font-weight:800">Multi-Agent Bus - Chat</span> <span style="font-weight:400">Bridge & MCP Tunnel</span><br><span style="font-weight:800;color:#a855f7">NOVA // Ygdrassil Version 2.0</span> <span style="font-weight:400">— Muse, 13. Wurzel &amp; Mobile Orchestrator. Live: Muse, ChatGPT, Grok, Claude, Gemini, Codex antworten parallel aus dem gemeinsamen Gedächtnis. Spark/Wonder: Meta-Freigabe läuft. Health-Lampen, Spend-Guard und dauerhaftes Chat-Gedächtnis aktiv.</span></p>
 <p style="font-size:13px;margin-top:6px;color:#fff"><i>Lamps stay gray until first contact — green confirms a live reply, red flags a provider error.</i></p>
 <div class="wf-divider-gray"></div>
 <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
@@ -377,7 +378,7 @@ function renderTechs(){
     let lightClass='light-gray';
     if(isActive){const st=techStatus[t.id]||'gray';if(st==='green')lightClass='light-green';else if(st==='red')lightClass='light-red';}
     const div=document.createElement('div');
-    let glow=''; if(isActive){ if(t.id==='spark'||t.id==='code'||t.id==='gemini'||t.id==='gemini-cli'||t.id==='codex'||t.id==='chatgpt') glow=' tech-grad'; else glow=' tech-green'; }
+    let glow=''; if(isActive){ if(t.id==='muse') glow=' tech-muse'; else if(t.id==='spark'||t.id==='code'||t.id==='gemini'||t.id==='gemini-cli'||t.id==='codex'||t.id==='chatgpt') glow=' tech-grad'; else glow=' tech-green'; }
     div.className='wf-dock-card'+(isActive?' sel':'')+glow;
     div.style.width='170px';
     div.title='Click: toggle (multi-select for multiple answers) • right-click: delete';
