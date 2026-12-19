@@ -361,14 +361,15 @@ let DEFAULT_TECHS=[
  {id:'gemini', name:'Gemini'},
  {id:'codex', name:'Codex'},
  {id:'claude', name:'Claude'},
- {id:'gemini-cli', name:'Gemini CLI'}
+ {id:'gemini-cli', name:'Gemini CLI'},
+ {id:'muse', name:'Muse · 13. Wurzel'}
 ];
-function loadTechs(){const raw=localStorage.getItem('nova_techs_v6');if(raw){try{return JSON.parse(raw);}catch(e){}}return DEFAULT_TECHS;}
+function loadTechs(){const raw=localStorage.getItem('nova_techs_v6');if(raw){try{const list=JSON.parse(raw);if(!list.find(t=>t.id==='muse'))list.push({id:'muse',name:'Muse · 13. Wurzel'});return list;}catch(e){}}return DEFAULT_TECHS;}
 function saveTechsList(list){localStorage.setItem('nova_techs_v6',JSON.stringify(list));}
 let TECHS=loadTechs();
 let selected=new Set(); // all cards start gray + inactive on open
 let techStatus={};
-const TECH_EMOJI = { spark:'🌌', wonder:'🔮', image:'🎨', sam:'👁', code:'💻', llama:'🦙', chatgpt:'💬', grok:'⚡', gemini:'✨', codex:'🖥', claude:'📝', 'gemini-cli':'⌨' };
+const TECH_EMOJI = { spark:'🌌', wonder:'🔮', image:'🎨', sam:'👁', code:'💻', llama:'🦙', chatgpt:'💬', grok:'⚡', gemini:'✨', codex:'🖥', claude:'📝', 'gemini-cli':'⌨', muse:'🌳' };
 function renderTechs(){
   const c=document.getElementById('techs'); if(!c) return; c.innerHTML='';
   TECHS.forEach(t=>{
@@ -415,8 +416,8 @@ function mailDraftLink(mailto){const box=document.getElementById('messages');con
 function quickInsert(t){document.getElementById('input').value=t;document.getElementById('input').focus();}
 function handleFiles(files){if(!files||files.length===0)return;let names=[...files].map(f=>f.name).join(', ');addMessage('user','📎 Hochgeladen: '+names,'upload');document.getElementById('input').value+='\n[Files: '+names+']';}
 // Bridge-first fan-out (memory-aware). Falls back to direct browser calls.
-const TECH_PROVIDER = {spark:'spark',wonder:'wonder',image:'spark',sam:'spark',code:'spark',llama:'spark',chatgpt:'chatgpt',grok:'grok',gemini:'gemini','gemini-cli':'gemini',codex:'chatgpt',claude:'claude'};
-const TECH_KEY = {spark:'meta',wonder:'meta',chatgpt:'openai',grok:'grok',claude:'claude',gemini:'gemini'};
+const TECH_PROVIDER = {spark:'spark',wonder:'wonder',image:'spark',sam:'spark',code:'spark',llama:'spark',chatgpt:'chatgpt',grok:'grok',gemini:'gemini','gemini-cli':'gemini',codex:'chatgpt',claude:'claude',muse:'muse'};
+const TECH_KEY = {spark:'meta',wonder:'meta',chatgpt:'openai',grok:'grok',claude:'claude',gemini:'gemini',muse:'openai'};
 function wfChatKeys() { try { return JSON.parse(localStorage.getItem('nova_keys_v6') || '{}'); } catch { return {}; } }
 function wfChatBase() { const h = location.hostname; if (h && h !== '127.0.0.1' && h !== 'localhost' && !h.endsWith('github.io')) return location.origin; const el = document.getElementById('wfBridge'); return ((el && el.value) || 'http://127.0.0.1:8000').replace(/\/+$/, ''); }
 function wfChatHeaders() { const h = {'Content-Type':'application/json'}; try { if (wfTokenMem) h['Authorization'] = 'Bearer ' + wfTokenMem; } catch {} return h; }
