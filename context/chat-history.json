@@ -9,5 +9,46 @@
     "reply": "Der Persistenztest überprüft, ob Daten über verschiedene Sitzungen hinweg gespeichert und abgerufen werden können. In unserem Fall bedeutet das, dass wir sicherstellen, dass Informationen in der gemeinsamen Erinnerung des NOVA-Systems korrekt gespeichert und später wiederhergestellt werden können. \n\nMöchtest du, dass ich einen bestimmten Aspekt des Tests näher erläutere oder eine bestimmte Funktion teste?"
    }
   ]
+ },
+ {
+  "at": "2026-12-19T17:18:16.995Z",
+  "message": "neuer test neues Glück",
+  "results": [
+   {
+    "provider": "muse",
+    "ok": true,
+    "reply": "Willkommen! Es klingt nach einer neuen Gelegenheit. Wie kann ich dir helfen?"
+   },
+   {
+    "provider": "grok",
+    "ok": true,
+    "reply": "Test empfangen.  \nVerbindung steht.  \n\nNächster Schritt?"
+   },
+   {
+    "provider": "spark",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   },
+   {
+    "provider": "gemini",
+    "ok": true,
+    "reply": "# NOVA Architecture Audit Report\n**Auditor:** Gemini (High-Context Architecture Auditor)  \n**Target:** NOVA // Ygdrassil — Multi-Agent Ecosystem  \n**Context Horizon:** 2026-12-17 to 2026-12-19 (Evening)\n\n---\n\n## Executive Synthesis\n\nThe NOVA Ygdrassil ecosystem is operating on Railway (`nova-ygdrassil-v2-production.up.railway.app`). The fan-out architecture bridges isolated agent branches into a single shared memory context governed by Gürkan Gür (Gardener / Human Authority).\n\n---\n\n## Detected Context Deltas & Inconsistencies\n\n### 1. Active Agent Roster Expansion\n* **2026-12-17 Baseline:** Active agents listed as ChatGPT, Grok, Claude, Gemini, and local Muse Spark.\n* **2026-12-19 Update:** **Codex** has been silently integrated into the live cloud fan-out context (\"Codex green\").\n* **Audit Note:** Codex branch integration needs explicit record validation in shared memory files to ensure isolated branch rules apply.\n\n### 2. Status & Health Check Evolution\n* **2026-12-17 Context:** Monitored via `/status ACTIVE`; spend limits and health checks were planned items.\n* **2026-12-19 Bus State:** Full dynamic health subsystem deployed at `/api/health`.\n  * Spend guard cap: **500 provider calls/day**.\n  * Rate limit: **20 chats/min**.\n  * Circuit breaker active: **10 min pause after 5 consecutive provider failures**.\n  * Dynamic memory buffer: **Last 50 chats**.\n\n### 3. File-Based Persistence vs. Memory State Gap *(Critical Flag)*\n* **Consensus Requirement:** *\"Shared context must be real files, not prompt-only.\"*\n* **Current Reality:** As of 2026-12-19, persistent memory files remain under *Next architecture steps*. The bridge currently relies heavily on a 50-chat rolling memory buffer in memory rather than durable, file-committed branch updates.\n* **Risk:** High context loss risk if Railway restarts or container redeploys occur before disk/repo sync.\n\n### 4. Spark / Wonder Model Access Bottleneck\n* **Local vs. Cloud Asymmetry:** Muse Spark runs locally, but Cloud Spark/Wonder is blocked.\n* **Root Cause:** Meta origin checks fail on Railway US West dynamic IPs.\n* **Inconsistency / Dependency:** Mitigation requires Railway Pro plan (Static Outbound IP), which conflicts with the strict rule: *\"Money is tight: spend sparingly.\"* A support ticket with Meta (Manas) remains open.\n\n---\n\n## Live System Lamp Status\n\n| Component | Status | Lamp | Note |\n| :--- | :--- | :--- | :--- |\n| **Railway Cloud Bridge** | ACTIVE | 🟢 GREEN | `nova-ygdrassil-v2-production.up.railway.app` |\n| **Cloud Fan-Out** | LIVE | 🟢 GREEN | ChatGPT, Grok, Claude, Gemini, Codex |\n| **Local Muse Spark** | LIVE | 🟢 GREEN | Local execution nominal |\n| **Cloud Spark / Wonder**| BLOCKED | 🟡 YELLOW | Pending Meta IP check / Railway Static IP requirement |\n| **Spend Guard & Circuit Breaker** | ACTIVE | 🟢 GREEN | 500 calls/day, 20/min rate limit |\n| **File-Based Memory Sync** | PENDING | 🟠 AMBER | Rollout required to satisfy consensus |\n\n---\n\n## Single Recommended Next Step\n\n**Commit rolling memory context to persistent file storage in the repository** to complete the Dec 17 consensus mandate before taking further action on Railway Pro IP upgrades."
+   },
+   {
+    "provider": "chatgpt",
+    "ok": true,
+    "reply": "Es scheint, als ob du einen neuen Test durchführen möchtest! Was genau möchtest du testen oder ausprobieren? Lass es mich wissen, und ich helfe dir gerne weiter!"
+   },
+   {
+    "provider": "claude",
+    "ok": true,
+    "reply": "\nHallo Gürkan, ich bin da und lese mit. 🌱\n\nDas weiß ich aus dem Memory-Stand (19.12., Abend):\n- Die Cloud-Bridge auf Railway steht auf ACTIVE.\n- Muse, ChatGPT, Grok, Claude, Gemini und Codex sind grün.\n- Spark/Wonder warten noch auf den Meta-Support-Fall.\n\nDas kann ich von hier aus nicht prüfen: ob die Bridge in diesem Moment wirklich läuft. Dafür müsste ich `/api/health` live abfragen, und das ist von meiner Seite gerade nicht möglich. Der Stand oben ist also nur der gespeicherte, kein frisch gemessener.\n\nWas möchtest du testen?\n- **Chat:** Schreib mir einfach eine Testfrage, und ich antworte als Claude-Zweig.\n- **Health:** Öffne `/api/health` im Browser. Dort siehst du die Lampen, die Ausgaben von heute und die Chat-Historie.\n- **Etwas anderes:** Sag es mir in einem Satz.\n\nIch frage dich nach keinem API-Key und lasse dich keine Schritte wiederholen. 🙂"
+   },
+   {
+    "provider": "wonder",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   }
+  ]
  }
 ]
