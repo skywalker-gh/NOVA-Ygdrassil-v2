@@ -435,11 +435,11 @@ function toggleMic(){
   const input=document.getElementById('input'); const base=input.value;
   __rec.onresult=(e)=>{let t='';for(const r of e.results)t+=r[0].transcript;input.value=(base?base+' ':'')+t;};
   __rec.onend=()=>{__recOn=false;btn.textContent='🎤';btn.style.boxShadow='';};
-  __rec.onerror=()=>{__recOn=false;btn.textContent='🎤';btn.style.boxShadow='';};
+  __rec.onerror=(e)=>{__recOn=false;btn.textContent='🎤';btn.style.boxShadow='';if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Mikrofon blockiert: Bitte in Chrome oben auf das Schloss-Symbol tippen und Mikrofon erlauben.');};
   __rec.start(); __recOn=true; btn.textContent='⏹'; btn.style.boxShadow='0 0 14px rgba(249,115,22,.8)';
 }
 
-async function sendMessage(){
+async function sendMessage(){ if(__recOn&&__rec){try{__rec.stop();}catch(e){} __recOn=false;}
   const input=document.getElementById('input');const text=input.value.trim();if(!text)return;input.value='';
   if(selected.size===0){ addMessage('assist','Please select at least 1 agent card above first — cards glow when active.','system'); return; }
   addMessage('user',text,Array.from(selected).join(','));
