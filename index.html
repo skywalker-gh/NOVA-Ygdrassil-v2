@@ -423,7 +423,6 @@ const TECH_KEY = {spark:'meta',wonder:'meta',chatgpt:'openai',grok:'grok',claude
 function wfChatKeys() { try { return JSON.parse(localStorage.getItem('nova_keys_v6') || '{}'); } catch { return {}; } }
 function wfChatBase() { const h = location.hostname; if (h && h !== '127.0.0.1' && h !== 'localhost' && !h.endsWith('github.io')) return location.origin; const el = document.getElementById('wfBridge'); return ((el && el.value) || 'http://127.0.0.1:8000').replace(/\/+$/, ''); }
 function wfChatHeaders() { const h = {'Content-Type':'application/json'}; try { if (wfTokenMem) h['Authorization'] = 'Bearer ' + wfTokenMem; } catch {} return h; }
-async 
 let __rec=null,__recOn=false;
 function toggleMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -438,7 +437,7 @@ function toggleMic(){
   __rec.start(); __recOn=true; btn.textContent='⏹'; btn.style.boxShadow='0 0 14px rgba(249,115,22,.8)';
 }
 
-function sendMessage(){
+async function sendMessage(){
   const input=document.getElementById('input');const text=input.value.trim();if(!text)return;input.value='';
   if(selected.size===0){ addMessage('assist','Please select at least 1 agent card above first — cards glow when active.','system'); return; }
   addMessage('user',text,Array.from(selected).join(','));
