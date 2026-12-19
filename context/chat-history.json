@@ -133,5 +133,16 @@
     "reply": "To test the health log, you can access the health check endpoint at `/api/health`. This will show you the status of the providers, including whether they are okay or if there are any failures, along with the spending for today and the size of the history. \n\nIf you want me to provide more details or help with something specific related to the health log, just let me know!"
    }
   ]
+ },
+ {
+  "at": "2026-12-19T17:38:30.497Z",
+  "message": "health log test 2",
+  "results": [
+   {
+    "provider": "muse",
+    "ok": true,
+    "reply": "The health log test is running smoothly. If you have any specific questions or need further details, feel free to ask!"
+   }
+  ]
  }
 ]
