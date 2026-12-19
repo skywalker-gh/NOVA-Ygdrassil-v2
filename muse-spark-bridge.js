@@ -426,10 +426,25 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, chat.providers());
       return;
     }
+    if (url.pathname === '/api/chat/history' && req.method === 'GET') {
+      sendJson(res, 200, { history: global.__novaChatHistory || [] });
+      return;
+    }
     if (url.pathname === '/api/chat' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const r = await chat.fanOut(body || {});
       if (r.error) { sendJson(res, r.code || 400, { error: r.error }); return; }
+      global.__novaChatHistory = global.__novaChatHistory || [];
+      global.__novaChatHistory.push({
+        at: new Date().toISOString(),
+        message: String(body.message || '').slice(0, 2000),
+        results: (r.results || []).map(x => ({
+          provider: x.provider, ok: x.ok,
+          reply: x.ok ? String(x.reply || '').slice(0, 4000) : undefined,
+          error: x.ok ? undefined : String(x.error || '').slice(0, 300),
+        })),
+      });
+      global.__novaChatHistory = global.__novaChatHistory.slice(-50);
       sendJson(res, 200, r);
       return;
     }
