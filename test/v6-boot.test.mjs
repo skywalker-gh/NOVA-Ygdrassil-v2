@@ -127,7 +127,7 @@ test('V6: green signal first, favicon, meta link, 3-brains header', () => {
   assert.ok(html.includes('<link rel="icon" href="grafik/favicon.ico"'), 'favicon required');
   assert.ok(html.includes('<a href="https://www.meta.ai/"'), 'trap meta logo links to meta');
   assert.ok(html.includes('Multi-Agent Bus - Chat</span>'), 'chat header bold part required');
-  assert.ok(html.includes('answers in parallel from shared project memory'), 'how-it-works line required');
+  assert.ok(html.includes('NOVA // Ygdrassil Version 2.0') && html.includes('Mobile Orchestrator'), 'version 2.0 status line required');
   assert.ok(html.includes('Lamps stay gray until first contact'), 'lamp rule required');
   assert.ok(html.includes('selected.size===0'), 'empty-selection guard required');
   assert.ok(html.includes('all cards start gray'), 'gray-on-open default required');
