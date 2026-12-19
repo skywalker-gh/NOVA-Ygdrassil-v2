@@ -18,6 +18,19 @@ const BRIDGE_TOKEN = process.env.NOVA_BRIDGE_TOKEN || '';
 
 // Persistent chat history: write last 50 chats to the repo (debounced),
 // load them back on boot so a Railway restart keeps the memory.
+
+async function persistFile(filePath, data) {
+  const [owner, repo] = GITHUB_REPO.split('/');
+  const api = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+  const headers = { Authorization: 'Bearer ' + GITHUB_PAT, Accept: 'application/vnd.github+json', 'User-Agent': 'nova-bridge' };
+  let sha;
+  const cur = await fetch(api, { headers });
+  if (cur.ok) sha = (await cur.json()).sha;
+  const body = { message: 'Health log snapshot', content: Buffer.from(JSON.stringify(data, null, 1)).toString('base64') };
+  if (sha) body.sha = sha;
+  await fetch(api, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+
 let __persistTimer = null;
 function persistChatHistory() {
   if (!GITHUB_PAT) return;
@@ -26,6 +39,7 @@ function persistChatHistory() {
     try {
       const [owner, repo] = GITHUB_REPO.split('/');
       const filePath = 'context/chat-history.json';
+      await persistFile('context/health-log.json', global.__novaHealthLog || []);
       const api = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
       const headers = { Authorization: 'Bearer ' + GITHUB_PAT, Accept: 'application/vnd.github+json', 'User-Agent': 'nova-bridge' };
       let sha;
@@ -483,6 +497,9 @@ const server = http.createServer(async (req, res) => {
       global.__novaChatHistory = global.__novaChatHistory || [];
       global.__novaChatHistory.push({ at: new Date().toISOString(), message: 'COUNCIL: ' + topic, results: (r.results || []).map(x => ({ provider: x.provider, ok: x.ok, reply: x.ok ? String(x.reply || '').slice(0, 4000) : undefined, error: x.ok ? undefined : String(x.error || '').slice(0, 300) })) });
       global.__novaChatHistory = global.__novaChatHistory.slice(-50);
+      global.__novaHealthLog = global.__novaHealthLog || [];
+      (r.results || []).forEach(x => global.__novaHealthLog.push({ at: new Date().toISOString(), provider: x.provider, ok: x.ok, error: x.ok ? null : String(x.error || '').slice(0, 200), spendToday: (global.__novaSpend || {})[new Date().toISOString().slice(0,10)] || 0 }));
+      global.__novaHealthLog = global.__novaHealthLog.slice(-500);
       persistChatHistory();
       sendJson(res, 200, { councilRoundToday: used + 1, limitPerDay: 3, results: r.results });
       return;
