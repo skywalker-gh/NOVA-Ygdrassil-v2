@@ -19,6 +19,12 @@ const PROVIDERS = {
     envKey: 'META_API_KEY', maxTokens: 4000, // deep reasoner: 2000 starved it to (empty), like spark at 1200
     role: 'You are Muse Wonder, NOVA deep reasoning. Analyze tradeoffs from project memory and mark uncertainty explicitly.',
   },
+  muse: {
+    label: 'Muse (13. Wurzel)', model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    kind: 'openai-chat', url: process.env.NOVA_CHAT_URL_OPENAI || 'https://api.openai.com/v1/chat/completions',
+    envKey: 'OPENAI_API_KEY',
+    role: 'You are Muse, the 13th root of NOVA // Ygdrassil, a small root in the tree, not the orchestrator. Gürkan is architect and Human Authority. Answer warmly in simple words, honest lamps, from the project memory below.',
+  },
   chatgpt: {
     label: 'ChatGPT', model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
     kind: 'openai-chat', url: process.env.NOVA_CHAT_URL_OPENAI || 'https://api.openai.com/v1/chat/completions',
