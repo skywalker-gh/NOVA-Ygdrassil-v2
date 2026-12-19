@@ -91,5 +91,36 @@
     "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
    }
   ]
+ },
+ {
+  "at": "2026-12-19T17:26:20.348Z",
+  "message": "COUNCIL: erste Council-Runde: Selbstoptimierung",
+  "results": [
+   {
+    "provider": "muse",
+    "ok": true,
+    "reply": "**Vorschlag:** Implementiere ein Feedback-System, um die Antworten der Agenten kontinuierlich zu verbessern.\n\n**Risiko:** Übermäßige Abhängigkeit von Feedback könnte zu Verzögerungen bei der Entscheidungsfindung führen.\n\n**Nächster Schritt:** Erstelle einen einfachen Plan für die Feedback-Integration und präsentiere ihn im nächsten Treffen."
+   },
+   {
+    "provider": "chatgpt",
+    "ok": true,
+    "reply": "**Vorschlag:** Implementierung eines kontinuierlichen Feedback-Systems, um die Leistung der Agenten zu bewerten und Anpassungen vorzunehmen.\n\n**Risiko:** Mögliche Überlastung durch ständige Anpassungen, die die Stabilität des Systems gefährden könnten.\n\n**Nächster Schritt:** Entwicklung eines Prototyps für das Feedback-System und Testen in einer kontrollierten Umgebung."
+   },
+   {
+    "provider": "grok",
+    "ok": true,
+    "reply": "**Vorschlag:** Health-Checks + Spend-Limits zuerst als echte Dateien/Komponenten bauen (statt Prompt-only), damit Selbstoptimierung messbar wird.\n\n**Risiko:** Frühe Selbstoptimierung ohne stabile Basis erzeugt falsche Feedback-Schleifen und erhöht Ausfallrisiko.\n\n**Nächster Schritt:** Eine einfache Optimierungs-Metrik-Datei anlegen und /api/health um einen Counter erweitern."
+   },
+   {
+    "provider": "claude",
+    "ok": true,
+    "reply": "\n**Council-Runde 1: Selbstoptimierung**\n\n**Vorschlag:** Die Selbstoptimierung läuft nur als Vorschlagsschleife. Die Bridge wertet ihre eigenen Messwerte aus (`/api/health`: Provider-Lampen, letzte Fehler, Spend heute, Circuit-Breaker-Auslösungen). Daraus schreibt sie pro Woche höchstens 3 Verbesserungsvorschläge in einen eigenen Branch. Gürkan entscheidet vor dem Merge. Die Bridge ändert nichts an sich selbst.\n\n**Risiko:** Die Messbasis ist noch nicht belastbar. Die Bridge merkt sich laut Stand nur die letzten 50 Chats. Die persistenten Memory-Dateien stehen noch als \"nächster Schritt\" aus. Ob Health-Daten einen Neustart überleben, ist unbestätigt. Optimiert die Schleife auf flüchtigen Daten, entstehen Vorschläge mit erfundener Evidenz. Das verletzt die Regel \"ehrliche Statuslampen, kein erfundener Erfolg oder Gedächtnis\".\n\n**Nächster Schritt:** Zuerst die Health-Werte persistent machen, als Log-Datei (eine Zeile pro Ereignis) mit Provider, Ergebnis, Fehler und Spend. Erst danach startet die Vorschlagsschleife. Ob auf Railway schon ein Volume dafür angebunden ist, weiß ich nicht. Das muss ein Agent aus dem Code oder der Konfiguration prüfen, ohne Gürkan nach Schritten oder Keys zu fragen."
+   },
+   {
+    "provider": "gemini",
+    "ok": true,
+    "reply": "**[NOVA Architecture Audit — Gemini]**\n\n*Context Synthesis & Inkonsistenz-Flag:*\n* **Inkonsistenz entdeckt:** Laut *Agent Bus State* existieren `/api/health` und Circuit Breaker (500 Calls/Tag Limit, 10-Minuten-Pause nach 5 Fehlern) bereits im Backend, während der *Models Consensus* dieselben Features noch als ausstehende \"nächste Architektur-Schritte\" listet. \n* **Audit-Befund:** Das Backend misst bereits, aber die Persistenz (Echte Dateien statt In-Memory-Bridge-Speicher für die letzten 50 Chats) sowie das sichtbare UI-Widget fehlen noch.\n\n---\n\n### Council-Runde 1: Selbstoptimierung\n\n* **1 Vorschlag:** Dateibasierte Persistenz (`/memory/*.json`) für den Bus-State und den Chat-Verlauf erzwingen, damit bei Railway-Redeploys kein Agenten-Kontext verloren geht.\n* **1 Risiko:** Schreib-Kollisionen (Race Conditions) beim zeitgleichen Cloud-Fan-out mehrerer Agenten auf dieselben Shared-Memory-Dateien.\n* **1 Nächster Schritt:** Eine dateibasierte Schreib-Queue (File-Locking) im Bridge-Service aufsetzen und Gürkan den PR zur Freigabe vorlegen."
+   }
+  ]
  }
 ]
