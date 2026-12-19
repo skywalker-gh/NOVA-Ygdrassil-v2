@@ -15,6 +15,38 @@ const GITHUB_REPO = process.env.GITHUB_REPO || process.env.GITHUB_REPOSITORY || 
 const PORT = process.env.PORT || process.env.NOVA_PORT || 8000;
 const BRIDGE_TOKEN = process.env.NOVA_BRIDGE_TOKEN || '';
 
+
+// Persistent chat history: write last 50 chats to the repo (debounced),
+// load them back on boot so a Railway restart keeps the memory.
+let __persistTimer = null;
+function persistChatHistory() {
+  if (!GITHUB_PAT) return;
+  clearTimeout(__persistTimer);
+  __persistTimer = setTimeout(async () => {
+    try {
+      const [owner, repo] = GITHUB_REPO.split('/');
+      const filePath = 'context/chat-history.json';
+      const api = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+      const headers = { Authorization: 'Bearer ' + GITHUB_PAT, Accept: 'application/vnd.github+json', 'User-Agent': 'nova-bridge' };
+      let sha;
+      const cur = await fetch(api, { headers });
+      if (cur.ok) sha = (await cur.json()).sha;
+      const body = { message: 'Chat history snapshot', content: Buffer.from(JSON.stringify(global.__novaChatHistory || [], null, 1)).toString('base64') };
+      if (sha) body.sha = sha;
+      await fetch(api, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    } catch {}
+  }, 30000);
+}
+async function loadChatHistory() {
+  if (!GITHUB_PAT) return;
+  try {
+    const text = await fetchGitHubContent('context/chat-history.json');
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) global.__novaChatHistory = parsed.slice(-50);
+  } catch {}
+}
+loadChatHistory();
+
 function printBanner() {
   console.log('[MUSE SPARK BRIDGE V2] 🟢 Starting REAL Server...');
   console.log(`Repo: ${GITHUB_REPO}`);
@@ -469,6 +501,7 @@ const server = http.createServer(async (req, res) => {
         })),
       });
       global.__novaChatHistory = global.__novaChatHistory.slice(-50);
+      persistChatHistory();
       sendJson(res, 200, r);
       return;
     }
