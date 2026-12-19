@@ -535,6 +535,9 @@ const server = http.createServer(async (req, res) => {
         })),
       });
       global.__novaChatHistory = global.__novaChatHistory.slice(-50);
+      global.__novaHealthLog = global.__novaHealthLog || [];
+      (r.results || []).forEach(x => global.__novaHealthLog.push({ at: new Date().toISOString(), provider: x.provider, ok: x.ok, error: x.ok ? null : String(x.error || '').slice(0, 200), spendToday: (global.__novaSpend || {})[new Date().toISOString().slice(0,10)] || 0 }));
+      global.__novaHealthLog = global.__novaHealthLog.slice(-500);
       persistChatHistory();
       sendJson(res, 200, r);
       return;
