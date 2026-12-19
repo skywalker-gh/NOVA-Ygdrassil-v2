@@ -438,6 +438,18 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, chat.providers());
       return;
     }
+    if (url.pathname === '/api/health' && req.method === 'GET') {
+      const day = new Date().toISOString().slice(0, 10);
+      sendJson(res, 200, {
+        status: 'NOVA Worker ACTIVE',
+        at: new Date().toISOString(),
+        providers: global.__novaHealth || {},
+        spendToday: (global.__novaSpend || {})[day] || 0,
+        spendLimitPerDay: 500,
+        chatHistory: (global.__novaChatHistory || []).length,
+      });
+      return;
+    }
     if (url.pathname === '/api/chat/history' && req.method === 'GET') {
       sendJson(res, 200, { history: global.__novaChatHistory || [] });
       return;
