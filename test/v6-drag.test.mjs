@@ -259,7 +259,8 @@ test('V6drag: execute auto-fills empty instructions, validates source, then star
 
 test('V6chat: agents render as cards with emoji and light, all gray on open', () => {
   const techs = T.doc.getElementById('techs');
-  assert.equal(techs.children.length, 12);
+  assert.equal(techs.children.length, 13);
+  assert.match(techs.children[12].textContent, /Muse · 13\. Wurzel/);
   const c0 = techs.children[0];
   assert.ok(c0.className.includes('wf-dock-card'));
   assert.ok(!c0.className.includes('sel'));
