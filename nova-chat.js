@@ -71,7 +71,7 @@ function resolveKey(providerId, transient, contextDir) {
   return { key: null, source: 'none' };
 }
 
-async function postJson(url, headers, body, timeoutMs = 60000) {
+async function postJson(url, headers, body, timeoutMs = 180000) {
   const ctrl = new AbortController();
   const to = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -138,6 +138,12 @@ function createChat({ contextDir, memory }) {
         return { error: 'message: 1..8000 chars', code: 400 };
       }
       if (!ids.length || ids.length > 8) return { error: 'providers: 1..8 known ids', code: 400 };
+      const day = new Date().toISOString().slice(0, 10);
+      global.__novaSpend = global.__novaSpend || {};
+      global.__novaSpend[day] = (global.__novaSpend[day] || 0) + ids.length;
+      if (global.__novaSpend[day] > 500) {
+        return { error: 'Daily spend guard: 500 provider calls/day reached', code: 429 };
+      }
       const mem = memory.context(memoryBudget);
       const results = await Promise.all(ids.map(async (id) => {
         const { key, source } = resolveKey(id, keys[id], contextDir);
