@@ -144,5 +144,46 @@
     "reply": "The health log test is running smoothly. If you have any specific questions or need further details, feel free to ask!"
    }
   ]
+ },
+ {
+  "at": "2026-12-19T18:54:08.031Z",
+  "message": "[Files: 19. Dez., 21.51​(2).m4a]",
+  "results": [
+   {
+    "provider": "spark",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   },
+   {
+    "provider": "wonder",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   },
+   {
+    "provider": "chatgpt",
+    "ok": true,
+    "reply": "It seems like you've referenced an audio file named \"19. Dez., 21.51​(2).m4a.\" However, I currently do not have the capability to process or analyze audio files directly. If you can provide a summary or the contents of the audio file, I'd be happy to help you with any questions or discussions related to it!"
+   },
+   {
+    "provider": "gemini",
+    "ok": false,
+    "error": "HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+   },
+   {
+    "provider": "grok",
+    "ok": true,
+    "reply": "Got the audio file (19. Dez., 21:51).  \n\nWhat do you want me to do with it?"
+   },
+   {
+    "provider": "muse",
+    "ok": true,
+    "reply": "It looks like you've shared an audio file named \"19. Dez., 21.51​(2).m4a.\" Please let me know how I can assist you with it! If you need to discuss its content or have any specific questions, feel free to share!"
+   },
+   {
+    "provider": "claude",
+    "ok": true,
+    "reply": "\nGürkan, I can't hear this recording. Only the file name came through (19 Dec, 21:51, .m4a), with no audio content and no transcript. I won't guess what you said.\n\nThe time fits the evening of 19 Dec in our shared memory, when we closed out persistent memory, health checks and spend limits, and Spark/Wonder was still waiting on Meta. That's only a timestamp match, not content.\n\n**The one next step:** send me the words as text. Either:\n- type or paste a short version of what you said, or\n- if your phone can turn the voice memo into text, paste that.\n\nRough is fine. Once I have the text, I'll answer it directly and check it against what we've decided, so nothing gets repeated or invented.\n\nOur memory doesn't list audio or voice transcription as a component of the bridge, so I won't claim it can handle voice memos until we've built and tested that."
+   }
+  ]
  }
 ]
