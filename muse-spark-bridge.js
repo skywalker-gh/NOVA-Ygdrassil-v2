@@ -488,11 +488,12 @@ const server = http.createServer(async (req, res) => {
       const day = new Date().toISOString().slice(0, 10);
       global.__novaCouncil = global.__novaCouncil || {};
       const used = global.__novaCouncil[day] || 0;
-      if (used >= 3) { sendJson(res, 429, { error: 'Council limit: max 3 rounds/day (spend guard)' }); return; }
+      if (used >= 24) { sendJson(res, 429, { error: 'Council limit: max 24 rounds/day (spend guard)' }); return; }
       global.__novaCouncil[day] = used + 1;
       const body = await readJsonBody(req);
       const topic = String(body.topic || 'Selbstoptimierung: Was ist der eine naechste Architektur-Schritt fuer NOVA?').slice(0, 500);
-      const r = await chat.fanOut({ message: 'Council-Runde. Thema: ' + topic + ' Antworte kurz: 1 Vorschlag, 1 Risiko, 1 naechster Schritt.', providers: ['muse','chatgpt','grok','claude','gemini'] });
+      const prev = (global.__novaChatHistory || []).filter(h => String(h.message).startsWith('COUNCIL:')).slice(-2).map(h => h.message + ' -> ' + h.results.map(x => x.provider + ': ' + String(x.reply || x.error || '').slice(0, 300)).join(' | ')).join('\n');
+      const r = await chat.fanOut({ message: 'Council-Runde. Vorherige Runden:\n' + prev + '\nThema: ' + topic + ' Antworte kurz: 1 Vorschlag, 1 Risiko, 1 naechster Schritt.', providers: ['muse','chatgpt','grok','claude','gemini'] });
       if (r.error) { sendJson(res, r.code || 400, { error: r.error }); return; }
       global.__novaChatHistory = global.__novaChatHistory || [];
       global.__novaChatHistory.push({ at: new Date().toISOString(), message: 'COUNCIL: ' + topic, results: (r.results || []).map(x => ({ provider: x.provider, ok: x.ok, reply: x.ok ? String(x.reply || '').slice(0, 4000) : undefined, error: x.ok ? undefined : String(x.error || '').slice(0, 300) })) });
@@ -501,7 +502,7 @@ const server = http.createServer(async (req, res) => {
       (r.results || []).forEach(x => global.__novaHealthLog.push({ at: new Date().toISOString(), provider: x.provider, ok: x.ok, error: x.ok ? null : String(x.error || '').slice(0, 200), spendToday: (global.__novaSpend || {})[new Date().toISOString().slice(0,10)] || 0 }));
       global.__novaHealthLog = global.__novaHealthLog.slice(-500);
       persistChatHistory();
-      sendJson(res, 200, { councilRoundToday: used + 1, limitPerDay: 3, results: r.results });
+      sendJson(res, 200, { councilRoundToday: used + 1, limitPerDay: 24, results: r.results });
       return;
     }
     if (url.pathname === '/api/health' && req.method === 'GET') {
