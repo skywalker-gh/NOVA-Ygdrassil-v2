@@ -1,1 +1,9 @@
-[]
+[
+ {
+  "at": "2026-12-19T17:38:30.497Z",
+  "provider": "muse",
+  "ok": true,
+  "error": null,
+  "spendToday": 1
+ }
+]
