@@ -151,11 +151,23 @@ function createChat({ contextDir, memory }) {
         return { error: 'Daily spend guard: 500 provider calls/day reached', code: 429 };
       }
       const mem = memory.context(memoryBudget);
+      global.__novaHealth = global.__novaHealth || {};
       const results = await Promise.all(ids.map(async (id) => {
         const { key, source } = resolveKey(id, keys[id], contextDir);
         if (!key) return { provider: id, label: PROVIDERS[id].label, model: PROVIDERS[id].model, ok: false, error: 'no key (add in V6 or server .env)', latencyMs: 0 };
+        const h = global.__novaHealth[id] || { ok: 0, fail: 0, lastOk: null, lastFail: null, lastError: null, circuitUntil: 0 };
+        if (h.circuitUntil > Date.now()) {
+          return { provider: id, label: PROVIDERS[id].label, model: PROVIDERS[id].model, ok: false, error: 'circuit open: provider paused after repeated failures, retry later', latencyMs: 0, keySource: source };
+        }
         const r = await chatOnce(id, { message, system: `${PROVIDERS[id].role}\n\n${mem.system}`, key });
         r.keySource = source;
+        if (r.ok) { h.ok++; h.lastOk = new Date().toISOString(); h.failStreak = 0; }
+        else {
+          h.fail++; h.lastFail = new Date().toISOString(); h.lastError = String(r.error || '').slice(0, 200);
+          h.failStreak = (h.failStreak || 0) + 1;
+          if (h.failStreak >= 5) h.circuitUntil = Date.now() + 10 * 60 * 1000;
+        }
+        global.__novaHealth[id] = h;
         return r;
       }));
       return { results, memory: { chars: mem.totalChars, used: mem.used, truncated: mem.truncated } };
