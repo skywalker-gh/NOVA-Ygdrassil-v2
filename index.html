@@ -215,6 +215,7 @@ body{font-family:Verdana, Geneva, sans-serif;background:#0a0a0a;color:#fff;line-
 <div style="display:flex;gap:10px;margin-left:auto">
 <button class="btn-orange" onclick="clearChat()">↺ Reset</button>
 <button class="btn-lila" onclick="sendImage()" title="Generate image">▶&nbsp;<b>Generate Image</b></button>
+<button id="micBtn" class="btn-dark" onclick="toggleMic()" title="Spracheingabe">🎤</button>
 <button class="btn-send" onclick="sendMessage()">▶ Send</button>
 </div>
 </div>
@@ -422,7 +423,22 @@ const TECH_KEY = {spark:'meta',wonder:'meta',chatgpt:'openai',grok:'grok',claude
 function wfChatKeys() { try { return JSON.parse(localStorage.getItem('nova_keys_v6') || '{}'); } catch { return {}; } }
 function wfChatBase() { const h = location.hostname; if (h && h !== '127.0.0.1' && h !== 'localhost' && !h.endsWith('github.io')) return location.origin; const el = document.getElementById('wfBridge'); return ((el && el.value) || 'http://127.0.0.1:8000').replace(/\/+$/, ''); }
 function wfChatHeaders() { const h = {'Content-Type':'application/json'}; try { if (wfTokenMem) h['Authorization'] = 'Bearer ' + wfTokenMem; } catch {} return h; }
-async function sendMessage(){
+async 
+let __rec=null,__recOn=false;
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('micBtn');
+  if(!SR){alert('Spracheingabe wird von diesem Browser nicht unterstützt. Chrome auf dem Handy geht.');return;}
+  if(__recOn){__rec.stop();return;}
+  __rec=new SR(); __rec.lang='de-DE'; __rec.interimResults=true; __rec.continuous=true;
+  const input=document.getElementById('input'); const base=input.value;
+  __rec.onresult=(e)=>{let t='';for(const r of e.results)t+=r[0].transcript;input.value=(base?base+' ':'')+t;};
+  __rec.onend=()=>{__recOn=false;btn.textContent='🎤';btn.style.boxShadow='';};
+  __rec.onerror=()=>{__recOn=false;btn.textContent='🎤';btn.style.boxShadow='';};
+  __rec.start(); __recOn=true; btn.textContent='⏹'; btn.style.boxShadow='0 0 14px rgba(249,115,22,.8)';
+}
+
+function sendMessage(){
   const input=document.getElementById('input');const text=input.value.trim();if(!text)return;input.value='';
   if(selected.size===0){ addMessage('assist','Please select at least 1 agent card above first — cards glow when active.','system'); return; }
   addMessage('user',text,Array.from(selected).join(','));
