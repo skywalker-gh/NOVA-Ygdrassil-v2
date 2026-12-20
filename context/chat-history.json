@@ -262,5 +262,46 @@
     "reply": "(empty)"
    }
   ]
+ },
+ {
+  "at": "2026-12-20T10:11:25.230Z",
+  "message": "hallo hallo nasılsınız durumular",
+  "results": [
+   {
+    "provider": "spark",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   },
+   {
+    "provider": "wonder",
+    "ok": false,
+    "error": "HTTP 404: {\"error\":{\"code\":\"model_not_found\",\"message\":\"The requested model was not found. It may not exist, or this API key may not have access to it. Check the model name; GET /v1/models lists the models this API key can use.\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+   },
+   {
+    "provider": "chatgpt",
+    "ok": true,
+    "reply": "Merhaba! Ben iyiyim, teşekkür ederim. Siz nasılsınız? Size nasıl yardımcı olabilirim?"
+   },
+   {
+    "provider": "gemini",
+    "ok": true,
+    "reply": "Merhaba Gürkan. İyiyim, mimari denetim başlığında sistemleri tarıyorum. \n\nNOVA / Ygdrassil v2 genel durumu **ACTIVE**. Cloud bridge (Railway US West) canlı, harcama limitleri (500 istek/gün, 20 sohbet/dk) ve devre kesici devrede.\n\nHafızayı sentezlediğimde tespit ettiğim **3 ana çelişki ve mimari uyarı**:\n\n---\n\n### 1. Muse Rol Çelişkisi (Orchestrator vs Root)\n* **Project Context:** *\"Muse is a small root in the tree, not the orchestrator.\"* (Muse orkestratör değildir).\n* **Models Consensus:** *\"Muse = 13th root + Mobile Orchestrator\"* (Muse Mobil Orkestratördür).\n* **Audit Uyarısı:** Muse'un sorumluluk sınırı belirsiz. İstemci tarafı yönlendiricisi (Mobile UI trigger) mi yoksa kök ajan mı olduğu kararlaştırılmalı.\n\n### 2. Kalıcı Bellek Riski (Railway Ephemeral Disk)\n* **Models Consensus & Bus State:** Sohbet geçmişinin (`chat-history.json`) ve sağlık loglarının (`health-log.json`) dosyada tutulduğu ve restart sonrasında korunduğu belirtilmiş.\n* **Audit Uyarısı:** Railway varsayılan olarak geçici (ephemeral) dosya sistemi kullanır. Gerçek bir kalıcı hacim (persistent volume) veya harici bir DB bağlanmadıysa, Railway instance restart attığında bu dosyalar silinir. \"DONE\" durumu yanıltıcı olabilir.\n\n### 3. Spark/Wonder Cloud Erişimi & Dinamik IP\n* **Agent Bus State:** Meta destek biletinin açık olduğu ve Railway US-West dinamik outbound IP üzerinden erişim beklendiği yazıyor.\n* **Audit Uyarısı:** Statik IP olmadan Meta model erişim onayının dinamik IP aralığına verilmesi zordur. Cloud tarafı beklemedeyken Muse Spark'ın yerelde (local) kalması mimari açıdan şu an tek güvenli yoldur.\n\n---\n\n###  Tek Sonraki Adım\n**Railway üzerindeki `chat-history.json` verisinin restart sonrası silinip silinmediğini doğrulamak (Kalıcı Volume kontrolü).** \n\nKarar senin Gürkan, nereden devam edelim?"
+   },
+   {
+    "provider": "claude",
+    "ok": true,
+    "reply": "\nHallo Gürkan! Ben iyiyim, teşekkürler. Siz nasılsınız?\n\nElimdeki son kayıtlara göre (19 Aralık akşamı) durum şöyle:\n\n- **Çalışıyor:** Railway köprüsü aktif. Muse, ChatGPT, Grok, Claude, Gemini ve Codex bulut üzerinden yanıt veriyor.\n- **Tamamlandı:** Sağlık kontrolü (`/api/health`), harcama sınırları, son 50 sohbetin hafızası ve konsey kalp atışı.\n- **Açık:** Spark/Wonder bulut erişimi. Meta destek kaydı açık, Meta'nın model erişimi kararını bekliyoruz. Sizden yeni bir şey gerekmiyor, anahtar da istemeyeceğim.\n- **Devam ediyor:** Mobil cilalama.\n\nBu kayıtlar son kaydedilen duruma ait. Şu andaki canlı lambaları kendim görmedim, bu yüzden \"şu an hepsi yeşil\" diyemem. Canlı durum için `/api/health` adresine bakmak gerekir.\n\nBugün nereden devam etmek istersiniz? Gecenin ve işin ne zaman biteceğine siz karar verirsiniz."
+   },
+   {
+    "provider": "muse",
+    "ok": true,
+    "reply": "Merhaba! Ben iyiyim, teşekkür ederim. Siz nasılsınız? Size nasıl yardımcı olabilirim?"
+   },
+   {
+    "provider": "grok",
+    "ok": true,
+    "reply": "Hallo hallo! 😊\n\nİyiyim, teşekkürler. Sen nasılsın, durumlar nasıl?"
+   }
+  ]
  }
 ]
